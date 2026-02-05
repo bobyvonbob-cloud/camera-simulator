@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Simulateur Appareil Photo</title>
+<style>
+body {
+  margin: 0;
+  background: #111;
+  font-family: Arial, sans-serif;
+}
+
+#app {
+  width: 100vw;
+  height: 56.25vw; /* 16/9 */
+  max-height: 100vh;
+  max-width: 177.77vh;
+  margin: auto;
+  display: flex;
+  background: #222;
+  overflow: hidden;
+}
+
+/* ===== ZONE IMAGE ===== */
+#scene {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#6db3f2, #1e69de);
+}
+
+/* Décor */
+#background {
+  position: absolute;
+  inset: 0;
+  background: url("https://i.imgur.com/6IUbEMO.jpg") center/cover;
+  transition: filter 0.3s, transform 0.3s;
+}
+
+/* Personnage */
+#character {
+  position: absolute;
+  bottom: 10%;
+  width: 120px;
+  animation: walk 4s linear infinite alternate;
+  transition: filter 0.1s;
+}
+
+@keyframes walk {
+  from { left: 5%; }
+  to { left: 70%; }
+}
+
+/* ===== ZONE SLIDERS ===== */
+#controls {
+  width: 35%;
+  background: #111;
+  color: white;
+  padding: 20px;
+}
+
+.control {
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+input[type="range"] {
+  width: 100%;
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- SCÈNE -->
+  <div id="scene">
+    <div id="background"></div>
+    <img id="character" src="https://i.imgur.com/VgX1p5G.png">
+  </div>
+
+  <!-- CONTRÔLES -->
+  <div id="controls">
+
+    <div class="control">
+      <label>ISO</label>
+      <input type="range" min="100" max="6400" value="400" id="iso">
+    </div>
+
+    <div class="control">
+      <label>Diaphragme (f)</label>
+      <input type="range" min="1.4" max="16" step="0.1" value="8" id="aperture">
+    </div>
+
+    <div class="control">
+      <label>Vitesse (s)</label>
+      <input type="range" min="0.001" max="5" step="0.001" value="0.008" id="shutter">
+    </div>
+
+    <div class="control">
+      <label>Focale (mm)</label>
+      <input type="range" min="14" max="200" value="50" id="focal">
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const iso = document.getElementById("iso");
+const aperture = document.getElementById("aperture");
+const shutter = document.getElementById("shutter");
+const focal = document.getElementById("focal");
+
+const background = document.getElementById("background");
+const character = document.getElementById("character");
+
+function updateImage() {
+
+  /* ISO : luminosité + bruit */
+  const isoFactor = iso.value / 400;
+  background.style.filter = `
+    brightness(${isoFactor})
+    contrast(1)
+    blur(${(iso.value-400)/2000}px)
+  `;
+
+  /* Diaphragme : profondeur de champ */
+  const blurBg = (16 - aperture.value) * 0.4;
+  background.style.filter += ` blur(${blurBg}px)`;
+
+  /* Vitesse : flou de mouvement */
+  const motionBlur = shutter.value * 10;
+  character.style.filter = `blur(${motionBlur}px)`;
+
+  /* Focale : zoom + compression */
+  const zoom = focal.value / 50;
+  background.style.transform = `scale(${zoom})`;
+  character.style.transform = `scale(${zoom})`;
+}
+
+document.querySelectorAll("input").forEach(slider => {
+  slider.addEventListener("input", updateImage);
+});
+
+updateImage();
+</script>
+
+</body>
+</html>
